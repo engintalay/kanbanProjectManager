@@ -187,7 +187,7 @@ Deploy: Docker Compose — **üç servis** (`nginx` + `web`/Gunicorn + `postgres
 | Extra kart / Jira issue create | must-not | extra sadece ticket→kart | Bilinçli istisna |
 | Sprint onay kapısı | zorunlu | yok | İstenirse ekle |
 | Programcı planning sprint | göremez | dashboard + sprint listesi + sprint board filtreliyor | ✅ `_visible_sprints` |
-| HTMX | stack'te | kullanılmıyor | Çıkar veya ekle |
+| HTMX | stack'te | kullanılmıyor | ✅ Karar: kullanılmayacak (Django Templates + inline JS) |
 | Tek container | evet | 3 servis | Spec güncellendi |
 | `@role_required` | middleware dekoratör | dekoratör var, view'lar `_can_*` kullanıyor | ✅ README'de belgelendi |
 | Favicon | — | `kanbanapp/static/favicon.ico` | ✅ |
