@@ -675,11 +675,13 @@ class IssueRequest(models.Model):
     TYPE_DIFFICULTY = "difficulty_change"
     TYPE_SPLIT = "split"
     TYPE_REASSIGN = "reassign"
+    TYPE_SPRINT_ADD = "sprint_add"
 
     TYPE_CHOICES = [
         (TYPE_DIFFICULTY, "Zorluk Değişikliği"),
         (TYPE_SPLIT, "İş Bölme (Sub-task)"),
         (TYPE_REASSIGN, "Yeniden Atama"),
+        (TYPE_SPRINT_ADD, "Sprint'e Ekleme"),
     ]
 
     REASON_TOO_HARD = "too_hard"
@@ -705,6 +707,10 @@ class IssueRequest(models.Model):
     type = models.CharField(max_length=30, choices=TYPE_CHOICES, default=TYPE_DIFFICULTY)
     reason = models.CharField(max_length=30, blank=True, choices=REASON_CHOICES)
     requested_difficulty = models.IntegerField(null=True, blank=True, choices=FIBONACCI_DIFFICULTIES)
+    requested_sprint = models.ForeignKey(
+        "Sprint", on_delete=models.SET_NULL, null=True, blank=True, related_name="sprint_requests",
+        verbose_name="İstenen Sprint",
+    )
     description = models.TextField(blank=True, default="")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
     requested_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="submitted_requests")

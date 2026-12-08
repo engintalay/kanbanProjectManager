@@ -20,6 +20,7 @@
       <th style="width: 110px; white-space: nowrap;">Tür</th>
       <th style="width: 120px; white-space: nowrap;">Gerekçe</th>
       <th style="width: 120px; white-space: nowrap;">İstenen Zorluk</th>
+      <th style="width: 140px; white-space: nowrap;">İstenen Sprint</th>
       <th>Açıklama</th>
       <th style="width: 110px; white-space: nowrap;">Durum</th>
       <th style="width: 130px; white-space: nowrap;">İşlem</th>
@@ -40,6 +41,9 @@
         {% if req.requested_difficulty %}
         <span class="diff-badge" style="background:#4f46e5; white-space: nowrap;">{{ req.requested_difficulty }}</span>
         {% else %}-{% endif %}
+      </td>
+      <td style="white-space: nowrap;">
+        {% if req.requested_sprint %}{{ req.requested_sprint.name }}{% else %}-{% endif %}
       </td>
       <td>{% if req.description %}{{ req.description|render_jira_preview:140 }}{% else %}-{% endif %}</td>
       <td style="white-space: nowrap;">

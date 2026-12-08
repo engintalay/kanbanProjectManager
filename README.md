@@ -159,7 +159,7 @@ Detaylı yol haritası için **[PLAN.md](PLAN.md)**'ye bakın.
 - **Faz 2 — Proje & Jira Entegrasyonu** ✅ Proje CRUD, Jira bağlantı yönetimi (kullanıcı bazlı izolasyon), Fernet şifreleme, Jira issue çekme & durum eşleme, READ (yazma salt okunur modda kapalı).
 - **Faz 3 — Kanban Core & Sprint Yönetimi** ✅ Kolon ve kart CRUD, Fibonacci zorluk derecelendirmesi (1-89), kart durum taşıma, iş bölme (sub-task), sprint kapasite takibi (%75 altı ve aşım uyarıları), bağımlılık ve bloklu iş uyarıları, geliştirici değişiklik talepleri (issue_requests).
 - **Faz 4 — Raporlama & Dashboard** ✅ Kişiselleştirilmiş rol bazlı dashboard (programcı için atanmış/alınabilir işler, yönetici için talep/sprint izleme), Chart.js durum dağılımı ve sprint zorluk grafikleri, CSV dışa aktarım, zorluk sapma analiz raporu.
-- **Faz 5 — Polishing & Testler** 🟡 Kısmi: 161 birim testi geçiyor; doküman senkronu ve ölü model temizliği yapıldı. Kalan: HTMX yok, inline JS, `project_groups` yok.
+- **Faz 5 — Polishing & Testler** 🟡 Kısmi: 165 birim testi geçiyor; doküman senkronu, sprint onay kapısı ve ölü model temizliği yapıldı. Kalan: inline JS, `project_groups` yok.
 
 ## Güvenlik Notu
 

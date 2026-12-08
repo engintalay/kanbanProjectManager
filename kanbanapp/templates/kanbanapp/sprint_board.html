@@ -402,6 +402,11 @@
         <p style="margin-top: 0; margin-bottom: 12px; font-size: 0.88rem; color: var(--muted);">
           Bu sprint için yalnızca <strong>{{ project.name }}</strong> projesine ait olan işler seçilebilir. Dışarıdan veya başka projelerden iş eklenemez.
         </p>
+        {% if role_level == 3 %}
+        <p style="margin-top: 0; margin-bottom: 12px; font-size: 0.85rem; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 8px 10px;">
+          Sprint ataması proje yöneticisi onayı gerektirir. Seçtiğiniz kartlar için onay talebi oluşturulacak; kartlar onaylandıktan sonra sprint'e eklenecektir.
+        </p>
+        {% endif %}
 
         <!-- Arama Filtresi -->
         <div style="margin-bottom: 12px;">
@@ -460,7 +465,7 @@
       <div class="drag-modal-footer">
         <button type="button" class="btn-ghost" onclick="closeSprintAddCardModal()">Vazgeç</button>
         {% if available_project_cards %}
-        <button type="submit" class="btn-primary">Seçilenleri Sprint'e Ekle</button>
+        <button type="submit" class="btn-primary">{% if role_level == 3 %}Onay Talebi Gönder{% else %}Seçilenleri Sprint'e Ekle{% endif %}</button>
         {% endif %}
       </div>
     </form>

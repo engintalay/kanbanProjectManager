@@ -439,6 +439,74 @@ class SprintAndCardWorkflowTests(TestCase):
         pm_resp = self.client.get(reverse("sprints", kwargs={"project_id": self.project.id}))
         self.assertContains(pm_resp, "Gelecek Sprint")
 
+    def test_programmer_sprint_add_creates_approval_request(self):
+        from .models import IssueRequest, Sprint
+
+        sprint = Sprint.objects.create(project=self.project, name="Onay Sprint", status=Sprint.STATUS_ACTIVE)
+        card = KanbanCard.objects.create(
+            project=self.project, column=self.col_todo, title="Onay Bekleyen Kart", difficulty_level=5
+        )
+        self.client.force_login(self.prog)
+
+        resp = self.client.post(
+            reverse("sprint_add_card", kwargs={"project_id": self.project.id, "sprint_id": sprint.id}),
+            {"card_id": card.id},
+        )
+        self.assertEqual(resp.status_code, 302)
+
+        card.refresh_from_db()
+        self.assertIsNone(card.sprint_id)
+        req_obj = IssueRequest.objects.get(card=card, type=IssueRequest.TYPE_SPRINT_ADD)
+        self.assertEqual(req_obj.status, IssueRequest.STATUS_PENDING)
+        self.assertEqual(req_obj.requested_sprint_id, sprint.id)
+        self.assertEqual(req_obj.requested_by, self.prog)
+
+        # Aynı kart için ikinci kez talep oluşturulmaz
+        self.client.post(
+            reverse("sprint_add_card", kwargs={"project_id": self.project.id, "sprint_id": sprint.id}),
+            {"card_id": card.id},
+        )
+        self.assertEqual(
+            IssueRequest.objects.filter(card=card, type=IssueRequest.TYPE_SPRINT_ADD).count(), 1
+        )
+
+    def test_pm_approves_sprint_add_request(self):
+        from .models import IssueRequest, Sprint
+
+        sprint = Sprint.objects.create(project=self.project, name="Onay Sprint 2", status=Sprint.STATUS_ACTIVE)
+        card = KanbanCard.objects.create(
+            project=self.project, column=self.col_todo, title="Sprint Onay Kartı", difficulty_level=5
+        )
+        req_obj = IssueRequest.objects.create(
+            project=self.project,
+            card=card,
+            type=IssueRequest.TYPE_SPRINT_ADD,
+            requested_sprint=sprint,
+            requested_by=self.prog,
+            status=IssueRequest.STATUS_PENDING,
+        )
+        self.client.force_login(self.pm)
+        resp = self.client.post(
+            reverse(
+                "issue_request_action",
+                kwargs={"project_id": self.project.id, "request_id": req_obj.id, "action": "approve"},
+            )
+        )
+        self.assertEqual(resp.status_code, 302)
+        req_obj.refresh_from_db()
+        self.assertEqual(req_obj.status, IssueRequest.STATUS_APPROVED)
+        card.refresh_from_db()
+        self.assertEqual(card.sprint_id, sprint.id)
+
+    def test_programmer_card_form_sprint_field_disabled(self):
+        from .forms import KanbanCardForm
+
+        form = KanbanCardForm(project=self.project, user=self.prog)
+        self.assertTrue(form.fields["sprint"].disabled)
+
+        pm_form = KanbanCardForm(project=self.project, user=self.pm)
+        self.assertFalse(pm_form.fields["sprint"].disabled)
+
     def test_sprint_load_and_completion_colors_and_metrics(self):
         from .models import Sprint
         self.client.force_login(self.pm)

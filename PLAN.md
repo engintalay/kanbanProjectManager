@@ -103,7 +103,7 @@ Deploy: Docker Compose — **üç servis** (`nginx` + `web`/Gunicorn + `postgres
 - **Model A:** yönetici atar. **Model B:** programcı self-assign. Programcı işi **bırakamaz**.
 - Sprint board'da **blocked_by** uyarısı (tamamlanmamış bloklayan iş).
 - Zorluk yoksa sprinte eklerken uyarı (form sprint seçiliyse zorluk zorunlu).
-- **Kalan:** “onay olmadan sprint girişine izin yok” kapısı yok — kart doğrudan eklenebiliyor.
+- **Onay kapısı:** programcı sprint'e doğrudan kart ekleyemez; `IssueRequest.TYPE_SPRINT_ADD` talebi oluşturur, PM/admin onaylayınca kart sprint'e atanır. Programcı kart formunda sprint alanı kilitlidir.
 
 ## 6.6. Sprint Kapasitesi & Zorluk Hesaplama ✅
 
@@ -185,7 +185,7 @@ Deploy: Docker Compose — **üç servis** (`nginx` + `web`/Gunicorn + `postgres
 | Jira WRITE | durum + atama + yorum | kodda transition var, **salt okunur modda kapalı** (`JIRA_WRITE_ENABLED=False`) | Açılmak istenirse ortam değişkeni; atama/yorum yazımı hâlâ yok |
 | project_groups | grup ACL | yok | İstenirse Faz 5+ |
 | Extra kart / Jira issue create | must-not | extra sadece ticket→kart | Bilinçli istisna |
-| Sprint onay kapısı | zorunlu | yok | İstenirse ekle |
+| Sprint onay kapısı | zorunlu | programcı `sprint_add` talebi oluşturur, PM/admin onaylar | ✅ |
 | Programcı planning sprint | göremez | dashboard + sprint listesi + sprint board filtreliyor | ✅ `_visible_sprints` |
 | HTMX | stack'te | kullanılmıyor | ✅ Karar: kullanılmayacak (Django Templates + inline JS) |
 | Tek container | evet | 3 servis | Spec güncellendi |

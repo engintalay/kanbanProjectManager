@@ -1317,7 +1317,7 @@ def kanban_card_create_view(request, project_id):
         return _forbidden(request)
 
     if request.method == "POST":
-        form = KanbanCardForm(request.POST, project=project)
+        form = KanbanCardForm(request.POST, project=project, user=request.user)
         form.instance.project = project
         if form.is_valid():
             card = form.save(commit=False)
@@ -1333,7 +1333,7 @@ def kanban_card_create_view(request, project_id):
             return redirect("board", project_id=project.id)
         messages.error(request, "Formdaki hataları düzeltin.")
     else:
-        form = KanbanCardForm(project=project)
+        form = KanbanCardForm(project=project, user=request.user)
     return render(request, "kanbanapp/kanban_card_form.html", {"form": form, "project": project, "mode": "create"})
 
 
@@ -1721,13 +1721,13 @@ def kanban_card_edit_view(request, project_id, card_id):
     next_url = request.POST.get("next") or request.GET.get("next")
 
     if request.method == "POST":
-        form = KanbanCardForm(request.POST, instance=card, project=project)
+        form = KanbanCardForm(request.POST, instance=card, project=project, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, f"'{card.title}' kartı güncellendi.")
             return redirect(next_url or "board", project_id=project.id)
     else:
-        form = KanbanCardForm(instance=card, project=project)
+        form = KanbanCardForm(instance=card, project=project, user=request.user)
 
     comments = card.comments.all().select_related("author").order_by("created_at")
     comment_form = CardCommentForm()
@@ -2140,6 +2140,16 @@ def issue_request_action_view(request, project_id, request_id, action):
             elif req_obj.type == IssueRequest.TYPE_SPLIT:
                 messages.success(request, "İş bölme talebi onaylandı. Alt görevleri ekleyin.")
                 return redirect("card_split", project_id=project.id, card_id=card.id)
+            elif req_obj.type == IssueRequest.TYPE_SPRINT_ADD:
+                if req_obj.requested_sprint_id:
+                    card.sprint = req_obj.requested_sprint
+                    card.save(update_fields=["sprint"])
+                    messages.success(
+                        request,
+                        f"'{card.title}' kartı '{req_obj.requested_sprint.name}' sprintine eklendi.",
+                    )
+                else:
+                    messages.warning(request, "Talep için geçerli bir sprint tanımlı değil.")
 
         elif action == "reject":
             req_obj.status = IssueRequest.STATUS_REJECTED
@@ -2370,6 +2380,39 @@ def sprint_add_card_view(request, project_id, sprint_id):
 
         added_count = 0
         cards_qs = KanbanCard.objects.filter(project=project, id__in=card_ids)
+
+        # Programcılar sprint'e doğrudan kart ekleyemez; PM/admin onayı gerekir (PLAN.md §6.5).
+        if _role_level(request.user) == 3:
+            requested = 0
+            for card in cards_qs:
+                if card.project_id != project.id:
+                    continue
+                if IssueRequest.objects.filter(
+                    card=card,
+                    type=IssueRequest.TYPE_SPRINT_ADD,
+                    requested_sprint=sprint,
+                    status=IssueRequest.STATUS_PENDING,
+                ).exists():
+                    continue
+                IssueRequest.objects.create(
+                    project=project,
+                    card=card,
+                    type=IssueRequest.TYPE_SPRINT_ADD,
+                    requested_sprint=sprint,
+                    requested_by=request.user,
+                    status=IssueRequest.STATUS_PENDING,
+                    description=f"'{card.title}' kartının '{sprint.name}' sprintine eklenmesi talep edildi.",
+                )
+                requested += 1
+            if requested:
+                messages.success(
+                    request,
+                    f"{requested} kart için sprint'e ekleme talebi proje yöneticisine iletildi.",
+                )
+            else:
+                messages.info(request, "Talep oluşturulacak yeni kart bulunamadı (zaten bekleyen bir talep olabilir).")
+            next_url = request.POST.get("next") or request.GET.get("next")
+            return redirect(next_url or "sprint_board", project_id=project.id, sprint_id=sprint.id)
 
         for card in cards_qs:
             # Enforce project match

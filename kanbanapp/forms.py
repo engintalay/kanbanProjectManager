@@ -228,6 +228,12 @@ class KanbanCardForm(forms.ModelForm):
         if user and getattr(user, "role_level", 1) == 3:
             if self.instance.pk and self.instance.assignee and self.instance.assignee != user:
                 self.fields["assignee"].disabled = True
+            # Sprint ataması PM/admin onayı gerektirir (PLAN.md §6.5).
+            self.fields["sprint"].disabled = True
+            self.fields["sprint"].help_text = (
+                "Sprint ataması proje yöneticisi onayı gerektirir. "
+                "Sprint panosundaki 'Sprint'e Ekle' ile talep oluşturabilirsiniz."
+            )
 
     def clean(self):
         cleaned_data = super().clean()
