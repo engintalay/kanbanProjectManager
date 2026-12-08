@@ -361,6 +361,14 @@ def _can_edit_cards(user, project):
     return False
 
 
+def _visible_sprints(user, project):
+    """Programcılar planlama (planning) sprintlerini göremez (PLAN.md §8)."""
+    qs = Sprint.objects.filter(project=project)
+    if _role_level(user) == 3:
+        qs = qs.exclude(status=Sprint.STATUS_PLANNING)
+    return qs
+
+
 def _dashboard_summary(projects):
     """Ticket #4: üst özet alanının sayıları (görünen projeler üzerinden)."""
     project_list = list(projects)
@@ -806,7 +814,7 @@ def board_view(request, project_id):
 
     columns = KanbanColumn.objects.filter(project=project).prefetch_related("status_mappings__jira_status").order_by("position", "id")
     status_mappings = StatusMapping.objects.filter(project=project).order_by("position", "id")
-    sprints = Sprint.objects.filter(project=project)
+    sprints = _visible_sprints(request.user, project)
     active_sprint = sprints.filter(status=Sprint.STATUS_ACTIVE).first()
     planning_sprints = sprints.filter(status=Sprint.STATUS_PLANNING)
     planning_sprint = planning_sprints.first()
@@ -2195,7 +2203,7 @@ def sprint_list_view(request, project_id):
     if not _can_view_project(request.user, project):
         return _forbidden(request)
 
-    sprints = project.sprints.all()
+    sprints = _visible_sprints(request.user, project)
     return render(
         request,
         "kanbanapp/sprints.html",
@@ -2293,6 +2301,8 @@ def sprint_board_view(request, project_id, sprint_id):
     project = get_object_or_404(Project, id=project_id)
     sprint = get_object_or_404(Sprint, id=sprint_id, project=project)
     if not _can_view_project(request.user, project):
+        return _forbidden(request)
+    if sprint.status == Sprint.STATUS_PLANNING and _role_level(request.user) == 3:
         return _forbidden(request)
 
     columns = KanbanColumn.objects.filter(project=project).order_by("position", "id")

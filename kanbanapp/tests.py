@@ -417,6 +417,28 @@ class SprintAndCardWorkflowTests(TestCase):
         self.assertIn("belirlenen kapasite hedefini", board_resp.content.decode("utf-8"))
         self.assertIn("Kapasiteyi Değiştir", board_resp.content.decode("utf-8"))
 
+    def test_programmer_cannot_see_planning_sprints(self):
+        from .models import Sprint
+
+        planning = Sprint.objects.create(project=self.project, name="Gelecek Sprint", status=Sprint.STATUS_PLANNING)
+        Sprint.objects.create(project=self.project, name="Aktif Sprint", status=Sprint.STATUS_ACTIVE)
+
+        self.client.force_login(self.prog)
+        resp = self.client.get(reverse("sprints", kwargs={"project_id": self.project.id}))
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, "Gelecek Sprint")
+        self.assertContains(resp, "Aktif Sprint")
+
+        board_resp = self.client.get(
+            reverse("sprint_board", kwargs={"project_id": self.project.id, "sprint_id": planning.id})
+        )
+        self.assertEqual(board_resp.status_code, 403)
+
+        # PM planlama sprintini görebilir
+        self.client.force_login(self.pm)
+        pm_resp = self.client.get(reverse("sprints", kwargs={"project_id": self.project.id}))
+        self.assertContains(pm_resp, "Gelecek Sprint")
+
     def test_sprint_load_and_completion_colors_and_metrics(self):
         from .models import Sprint
         self.client.force_login(self.pm)

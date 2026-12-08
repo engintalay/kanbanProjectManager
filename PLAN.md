@@ -186,7 +186,7 @@ Deploy: Docker Compose — **üç servis** (`nginx` + `web`/Gunicorn + `postgres
 | project_groups | grup ACL | yok | İstenirse Faz 5+ |
 | Extra kart / Jira issue create | must-not | extra sadece ticket→kart | Bilinçli istisna |
 | Sprint onay kapısı | zorunlu | yok | İstenirse ekle |
-| Programcı planning sprint | göremez | dashboard'da görünüyor | Filtrele |
+| Programcı planning sprint | göremez | dashboard + sprint listesi + sprint board filtreliyor | ✅ `_visible_sprints` |
 | HTMX | stack'te | kullanılmıyor | Çıkar veya ekle |
 | Tek container | evet | 3 servis | Spec güncellendi |
 | `@role_required` | middleware dekoratör | dekoratör var, view'lar `_can_*` kullanıyor | ✅ README'de belgelendi |
