@@ -176,7 +176,7 @@ Deploy: Docker Compose — **üç servis** (`nginx` + `web`/Gunicorn + `postgres
 **Faz 5 — Polishing** 🟡 kısmi
 - Birim testleri var (`kanbanapp/tests.py`)
 - Yapıldı: doküman senkronu (README/AGENTS/footer “READ-ONLY”/“Faz 2+” ifadeleri giderildi), gunicorn `requirements.txt`'e eklendi, `JiraCustomStatus` ölü modeli kaldırıldı (0017)
-- Kalan: HTMX yok (bkz. §11), ayrı JS dosyası yok (inline script), `JiraCustomStatus` hariç ölü `RefreshLog`/`IssueRequest` tabloları
+- Kalan: HTMX yok (bkz. §11), ayrı JS dosyası yok (inline script). `RefreshLog` ve `IssueRequest` **kullanılıyor** (ölü tablo değil): `RefreshLog` yenileme kaydı, `IssueRequest` zorluk/bölme/atama talepleri.
 
 ## 11. Bilinen sapmalar / sonraki iş
 
@@ -189,5 +189,5 @@ Deploy: Docker Compose — **üç servis** (`nginx` + `web`/Gunicorn + `postgres
 | Programcı planning sprint | göremez | dashboard'da görünüyor | Filtrele |
 | HTMX | stack'te | kullanılmıyor | Çıkar veya ekle |
 | Tek container | evet | 3 servis | Spec güncellendi |
-| `@role_required` | middleware dekoratör | view `_can_*` | Belgeyi koda uydur |
+| `@role_required` | middleware dekoratör | dekoratör var, view'lar `_can_*` kullanıyor | ✅ README'de belgelendi |
 | Favicon | — | `kanbanapp/static/favicon.ico` | ✅ |

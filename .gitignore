@@ -22,3 +22,8 @@ favicon.png
 # OS & Agent
 .DS_Store
 .agy-*
+.rag/
+.serena/
+
+# Logs
+logs/
